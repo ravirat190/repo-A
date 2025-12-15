@@ -1,0 +1,37 @@
+
+name: CI + Trigger Repo B
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo-A
+        uses: actions/checkout@v4
+      - name: Build repo-A
+        run: echo "Building Repo A"
+
+  trigger-api-workflow:
+    needs: build
+    if: ${{ needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger repo-B workflow
+        uses: benc-uk/workflow-dispatch@v1
+        with:
+          repo: ravirat190/repo-B
+          workflow: ci.yml
+          ref: main
+          token: ${{ secrets.CROSS_REPO_PAT }}
+          inputs: |
+            {
+              "checkout_ref": "main"
+            }
